@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agencija Backoffice</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #6b6b6b;
+  --color-text-tertiary: #a0a0a0;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f5f4;
+  --color-background-tertiary: #eeede9;
+  --color-background-info: #eef4ff;
+  --color-border-secondary: #d4d3ce;
+  --color-border-tertiary: #e8e7e3;
+  --color-text-danger: #c0392b;
+  --border-radius-md: 6px;
+  --border-radius-lg: 10px;
+}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-tertiary);font-size:13px}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topnav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 14px;display:flex;align-items:center;height:44px;gap:8px;position:sticky;top:0;z-index:20}
+.topnav-logo{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;margin-right:6px;white-space:nowrap}
+.topnav-search{flex:1;max-width:240px;padding:5px 9px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:12px;color:var(--color-text-primary)}
+.topnav-right{display:flex;align-items:center;gap:6px;margin-left:auto}
+.user-chip{display:flex;align-items:center;gap:7px;padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;font-size:11px}
+.user-chip:hover{background:var(--color-background-secondary)}
+.avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.role-badge{font-size:10px;padding:1px 6px;border-radius:10px;font-weight:500}
+.rb-admin{background:#EEEDFE;color:#3C3489}
+.rb-agent{background:#E1F5EE;color:#085041}
+.notif-btn{position:relative;padding:5px 7px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;display:flex;align-items:center;color:var(--color-text-primary)}
+.notif-btn:hover{background:var(--color-background-secondary)}
+.notif-count{position:absolute;top:-4px;right:-4px;background:#E24B4A;color:#fff;font-size:9px;font-weight:500;min-width:15px;height:15px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 2px}
+.notif-count.show{display:flex}
+.notif-panel{display:none;position:absolute;top:36px;right:0;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);width:300px;max-height:360px;overflow-y:auto;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.notif-panel.open{display:block}
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{width:180px;min-width:180px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:6px 0;overflow-y:auto;position:sticky;top:44px;height:calc(100vh - 44px)}
+.nav-section{font-size:10px;color:var(--color-text-tertiary);padding:7px 12px 3px;text-transform:uppercase;letter-spacing:.5px}
+.nav-item{display:flex;align-items:center;gap:7px;padding:7px 12px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);transition:all .1s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-left:2px solid #534AB7;padding-left:10px}
+.nav-item i{font-size:14px}
+.nav-item.disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.toolbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:7px 16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:42px;position:sticky;top:44px;z-index:10}
+.btn{padding:5px 11px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);font-size:11px;cursor:pointer;color:var(--color-text-primary);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background .1s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:#534AB7;color:#fff;border-color:#534AB7}
+.btn-primary:hover{background:#3C3489}
+.btn-sm{padding:2px 7px;font-size:11px}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-ghost:hover{background:var(--color-background-secondary)}
+.sel{padding:5px 7px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:11px;color:var(--color-text-primary)}
+.content{padding:14px 16px;flex:1}
+.view-page{display:none}.view-page.active{display:block}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.metric-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:3px}
+.metric-value{font-size:17px;font-weight:500}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.section-title{font-size:13px;font-weight:500}
+.table-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{text-align:left;padding:8px 10px;font-weight:500;font-size:10px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{font-size:10px;padding:2px 6px;border-radius:20px;font-weight:500}
+.badge-free{background:#EAF3DE;color:#3B6D11}.badge-rented{background:#FAEEDA;color:#854F0B}.badge-sold{background:#FCEBEB;color:#A32D2D}.badge-reserved{background:#EEEDFE;color:#534AB7}
+.badge-tip{background:#F1EFE8;color:#5F5E5A;font-size:10px;padding:2px 6px;border-radius:20px}
+.kb{font-size:10px;padding:2px 6px;border-radius:20px;font-weight:500}
+.kb-poziv{background:#E1F5EE;color:#0F6E56}.kb-web{background:#E6F1FB;color:#185FA5}.kb-preporuka{background:#EEEDFE;color:#534AB7}.kb-drustvene{background:#FBEAF0;color:#993556}.kb-email{background:#FAEEDA;color:#854F0B}.kb-licno{background:#EAF3DE;color:#3B6D11}.kb-portal{background:#FAECE7;color:#993C1D}
+.tab-bar{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:11px}
+.tab{padding:6px 12px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.tab.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:#534AB7}
+.tab:hover{color:var(--color-text-primary)}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
+.agent-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 13px;display:flex;align-items:center;gap:10px}
+.dot-aktivan{background:#639922}.dot-neaktivan{background:#888780}.dot-teren{background:#185FA5}.dot-privremeno{background:#BA7517}.dot-napustio{background:#E24B4A}
+.as-aktivan{background:#EAF3DE;color:#3B6D11}.as-neaktivan{background:#F1EFE8;color:#5F5E5A}.as-teren{background:#E6F1FB;color:#185FA5}.as-privremeno{background:#FAEEDA;color:#854F0B}.as-napustio{background:#FCEBEB;color:#A32D2D}
+.teren-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:11px 13px;margin-bottom:8px}
+.teren-badge-zakazan{background:#E6F1FB;color:#185FA5;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.teren-badge-obavljen{background:#EAF3DE;color:#3B6D11;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.teren-badge-otkazan{background:#FCEBEB;color:#A32D2D;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.nt-info{background:#E6F1FB;color:#185FA5}.nt-warn{background:#FAEEDA;color:#854F0B}.nt-urgent{background:#FCEBEB;color:#A32D2D}
+.overlay-page{display:none;position:fixed;inset:0;z-index:50;background:var(--color-background-tertiary);overflow-y:auto;padding:14px 16px}
+.overlay-page.open{display:block}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px}
+.stat-card h4{font-size:11px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)}
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bar-bg{flex:1;height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:flex-start;justify-content:center;padding-top:28px}
+.modal-wrap.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);width:520px;max-width:96vw;max-height:84vh;overflow-y:auto;padding:18px;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.modal h3{font-size:13px;font-weight:500;margin-bottom:13px}
+.fr{margin-bottom:10px}.fr label{display:block;font-size:10px;color:var(--color-text-secondary);margin-bottom:3px}
+.fr input,.fr select,.fr textarea{width:100%;padding:6px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);font-size:12px;color:var(--color-text-primary)}
+.fr input:focus,.fr select:focus,.fr textarea:focus{outline:none;border-color:#534AB7}
+.fr textarea{height:54px;resize:vertical;font-family:var(--font-sans)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.modal-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.empty-state{text-align:center;padding:24px;color:var(--color-text-secondary);font-size:12px}
+.pos-rel{position:relative}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.info-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px}
+.info-card label{display:block;font-size:10px;color:var(--color-text-secondary);margin-bottom:2px}
+.info-card span{font-size:12px;font-weight:500}
+.comment-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;margin-bottom:10px}
+.comment-item{padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.comment-item:last-child{border-bottom:none}
+.comment-meta{display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap}
+.ct-napomena{background:#EEEDFE;color:#534AB7;font-size:10px;padding:1px 6px;border-radius:10px}
+.ct-kontakt{background:#E6F1FB;color:#185FA5;font-size:10px;padding:1px 6px;border-radius:10px}
+.ct-prenositi{background:#FAEEDA;color:#854F0B;font-size:10px;padding:1px 6px;border-radius:10px}
+.ct-prenos_ok{background:#EAF3DE;color:#3B6D11;font-size:10px;padding:1px 6px;border-radius:10px}
+.ct-odbiti{background:#FCEBEB;color:#A32D2D;font-size:10px;padding:1px 6px;border-radius:10px}
+.prop-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.detail-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px}
+.detail-section h4{font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;padding-bottom:5px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px}
+.detail-row:last-child{border-bottom:none}
+.detail-row label{color:var(--color-text-secondary)}
+.detail-row span{font-weight:500;text-align:right;max-width:60%}
+.perm-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.perm-row:last-child{border-bottom:none}
+.toggle{width:32px;height:18px;border-radius:9px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:#534AB7}
+.toggle.off{background:#D3D1C7}
+.toggle::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:3px;transition:left .2s}
+.toggle.on::after{left:17px}
+.toggle.off::after{left:3px}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:var(--color-background-tertiary)}
+.login-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:28px 24px;width:340px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.portal-link-row{display:flex;align-items:center;gap:6px}
+.portal-link-row input{flex:1}
+@media(max-width:768px){
+  .sidebar{width:48px;min-width:48px}.nav-item span{display:none}.nav-section{display:none}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .f2,.f3{grid-template-columns:1fr}
+  .prop-detail-grid{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+      <i class="ti ti-building" style="font-size:22px;color:#534AB7"></i>
+      <div><div style="font-size:15px;font-weight:500">Agencija Backoffice</div><div style="font-size:11px;color:var(--color-text-secondary)">Prijavite se da nastavite</div></div>
+    </div>
+    <div class="fr"><label>Korisničko ime</label><input type="text" id="li-user" placeholder="npr. admin" autocomplete="username"></div>
+    <div class="fr"><label>Lozinka</label><input type="password" id="li-pass" placeholder="••••••" autocomplete="current-password"></div>
+    <div id="li-err" style="font-size:11px;color:#A32D2D;margin-bottom:8px;display:none">Pogrešno korisničko ime ili lozinka.</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="doLogin()"><i class="ti ti-login"></i> Prijavi se</button>
+    <div style="margin-top:14px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-secondary)">
+      Demo: <strong>admin</strong> / <strong>admin123</strong> &nbsp;·&nbsp; Agenti se dodaju u Korisnici & prava
+    </div>
+  </div>
+</div>
+
+<div id="mainApp" style="display:none">
+<div class="topnav">
+  <div class="topnav-logo"><i class="ti ti-building"></i> Agencija BO</div>
+  <input type="text" class="topnav-search" id="searchInput" placeholder="Pretraži..." oninput="renderAll()">
+  <div class="topnav-right">
+    <div class="pos-rel" id="notifWrap" style="display:none">
+      <button class="notif-btn" onclick="toggleNotifPanel()" aria-label="Obaveštenja">
+        <i class="ti ti-bell" style="font-size:15px"></i>
+        <span class="notif-count" id="notifCount"></span>
+      </button>
+      <div class="notif-panel" id="notifPanel">
+        <div style="padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;font-weight:500">Obaveštenja</span>
+          <div style="display:flex;gap:5px">
+            <button class="btn btn-sm" onclick="markAllRead()">Sve pročitano</button>
+            <button class="btn btn-primary btn-sm" id="btnNewNotif" onclick="openModal('notif')" style="display:none"><i class="ti ti-plus"></i></button>
+          </div>
+        </div>
+        <div id="notifList"></div>
+      </div>
+    </div>
+    <div class="user-chip" onclick="openModal('profile')" id="userChip">
+      <div class="avatar" id="topAvatar"></div>
+      <div>
+        <div style="font-size:11px;font-weight:500" id="topName"></div>
+        <div class="role-badge" id="topRole"></div>
+      </div>
+      <i class="ti ti-chevron-down" style="font-size:12px;color:var(--color-text-secondary)"></i>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <div class="nav-section">Pregled</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-dashboard"></i> <span>Dashboard</span></div>
+  <div class="nav-section">Evidencija</div>
+  <div class="nav-item" id="nav-nekretnine" onclick="showPage('nekretnine',this)"><i class="ti ti-home"></i> <span>Nekretnine</span></div>
+  <div class="nav-item" id="nav-klijenti" onclick="showPage('klijenti',this)"><i class="ti ti-users"></i> <span>Klijenti</span></div>
+  <div class="nav-item" id="nav-tereni" onclick="showPage('tereni',this)"><i class="ti ti-calendar-event"></i> <span>Tereni</span></div>
+  <div class="nav-item" id="nav-kanali" onclick="showPage('kanali',this)"><i class="ti ti-antenna"></i> <span>Kanali</span></div>
+  <div class="nav-section">Tim</div>
+  <div class="nav-item" id="nav-agenti" onclick="showPage('agenti',this)"><i class="ti ti-id-badge"></i> <span>Agenti</span></div>
+  <div class="nav-item" id="nav-korisnici" onclick="showPage('korisnici',this)"><i class="ti ti-shield-lock"></i> <span>Korisnici & prava</span></div>
+  <div class="nav-section">Analitika</div>
+  <div class="nav-item" id="nav-statistike" onclick="showPage('statistike',this)"><i class="ti ti-chart-bar"></i> <span>Statistike</span></div>
+</nav>
+
+<div class="main pos-rel">
+  <div class="toolbar" id="mainToolbar">
+    <select class="sel" id="filterStatus" onchange="renderAll()" style="display:none">
+      <option value="">Svi statusi</option><option value="slobodno">Slobodno</option><option value="iznajmljeno">Iznajmljeno</option><option value="prodato">Prodato</option><option value="rezervisano">Rezervisano</option>
+    </select>
+    <select class="sel" id="filterType" onchange="renderAll()" style="display:none">
+      <option value="">Svi tipovi</option><option value="stan">Stan</option><option value="kuca">Kuća</option><option value="zemljiste">Zemljište</option><option value="poslovni">Poslovni</option><option value="novogradnja">Novogradnja</option><option value="izdavanje">Izdavanje</option>
+    </select>
+    <select class="sel" id="filterAgent" onchange="renderAll()" style="display:none"><option value="">Svi agenti</option></select>
+    <button class="btn btn-primary" id="mainAddBtn" style="display:none"><i class="ti ti-plus"></i> <span id="mainAddLabel">Dodaj</span></button>
+  </div>
+
+  <div class="content">
+    <div id="page-dashboard" class="view-page active">
+      <div class="metrics" id="metricsBar"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div class="section-header"><span class="section-title">Moje nekretnine</span></div>
+          <div id="myPropCards"></div>
+        </div>
+        <div>
+          <div class="section-header"><span class="section-title">Predstojeći tereni</span></div>
+          <div id="upcomingTereni"></div>
+          <div style="margin-top:12px">
+            <div class="section-header"><span class="section-title">Obaveštenja</span></div>
+            <div id="dashNotifs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-nekretnine" class="view-page">
+      <div class="section-header"><span class="section-title">Nekretnine <span id="nekCount" style="font-size:10px;color:var(--color-text-secondary);font-weight:400"></span></span></div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th style="width:4%"></th>
+          <th style="width:17%">Naziv / Adresa</th><th style="width:9%">Tip</th><th style="width:6%">m²</th>
+          <th style="width:10%">Cena</th><th style="width:8%">Status</th><th style="width:8%">Opština</th>
+          <th style="width:9%">Agent</th><th style="width:12%">Portal URL</th><th style="width:17%">Akcije</th>
+        </tr></thead>
+        <tbody id="nekTable"></tbody>
+      </table></div>
+    </div>
+
+    <div id="page-klijenti" class="view-page">
+      <div class="tab-bar">
+        <div class="tab active" id="tab-nase" onclick="switchClientTab('nase',this)">Naši klijenti</div>
+        <div class="tab" id="tab-druge" onclick="switchClientTab('druge',this)">Klijenti agencija</div>
+      </div>
+      <div class="section-header">
+        <span class="section-title" id="clientTabTitle">Naši klijenti</span>
+        <button class="btn btn-primary" id="btnAddClient" onclick="openModal('client')"><i class="ti ti-plus"></i> Novi klijent</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th style="width:18%">Ime i prezime</th><th style="width:12%">Telefon</th><th style="width:10%">Interes</th>
+          <th style="width:11%">Kanal</th><th style="width:10%">Budžet</th><th style="width:11%">Agent</th>
+          <th style="width:7%">Nekr.</th><th style="width:10%">Akcije</th>
+        </tr></thead>
+        <tbody id="clientTable"></tbody>
+      </table></div>
+    </div>
+
+    <div id="page-tereni" class="view-page">
+      <div class="tab-bar">
+        <div class="tab active" id="ttab-zakazani" onclick="switchTerenTab('zakazani',this)">Zakazani</div>
+        <div class="tab" id="ttab-obavljeni" onclick="switchTerenTab('obavljeni',this)">Obavljeni</div>
+        <div class="tab" id="ttab-svi" onclick="switchTerenTab('svi',this)">Svi</div>
+      </div>
+      <div class="section-header">
+        <span class="section-title" id="terenTabTitle">Zakazani tereni</span>
+        <button class="btn btn-primary" onclick="openModal('teren')"><i class="ti ti-plus"></i> Zakaži teren</button>
+      </div>
+      <div id="tereniList"></div>
+    </div>
+
+    <div id="page-kanali" class="view-page">
+      <div class="section-header"><span class="section-title">Kanali komunikacije</span>
+        <button class="btn btn-primary" onclick="openModal('kanal')"><i class="ti ti-plus"></i> Novi kontakt</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th style="width:18%">Klijent</th><th style="width:12%">Kanal</th><th style="width:10%">Datum</th>
+          <th style="width:12%">Agent</th><th style="width:12%">Ishod</th><th style="width:18%">Napomena</th><th style="width:8%">Akcije</th>
+        </tr></thead>
+        <tbody id="kanalTable"></tbody>
+      </table></div>
+    </div>
+
+    <div id="page-agenti" class="view-page">
+      <div class="section-header">
+        <span class="section-title">Agenti <span id="agentiCount" style="font-size:10px;color:var(--color-text-secondary);font-weight:400"></span></span>
+        <button class="btn btn-primary" id="btnAddAgent" onclick="openModal('agent')"><i class="ti ti-plus"></i> Novi agent</button>
+      </div>
+      <div class="agent-grid" id="agentiGrid"></div>
+    </div>
+
+    <div id="page-korisnici" class="view-page">
+      <div class="section-header"><span class="section-title">Korisnici i prava pristupa</span>
+        <button class="btn btn-primary" onclick="openModal('newuser')"><i class="ti ti-plus"></i> Novi korisnik</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th style="width:5%"></th><th style="width:22%">Ime i prezime</th><th style="width:16%">Korisničko ime</th>
+          <th style="width:12%">Uloga</th><th style="width:20%">Prava</th><th style="width:13%">Status ag.</th><th style="width:12%">Akcije</th>
+        </tr></thead>
+        <tbody id="usersTable"></tbody>
+      </table></div>
+      <div class="section-header" style="margin-top:16px"><span class="section-title">Podrazumevana prava — Agent</span></div>
+      <div id="permMatrix"></div>
+    </div>
+
+    <div id="page-statistike" class="view-page">
+      <div class="metrics" id="statsMetrics"></div>
+      <div class="stat-row">
+        <div class="stat-card"><h4>Status nekretnina</h4><div id="statusBars"></div></div>
+        <div class="stat-card"><h4>Tipovi nekretnina</h4><div id="typeBars"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><h4>Kanali komunikacije</h4><div id="kanalBars"></div></div>
+        <div class="stat-card"><h4>Nekretnine po agentu</h4><div id="agentPropBars"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay: Profil klijenta -->
+  <div class="overlay-page" id="clientProfilePage">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <button class="btn" onclick="G('clientProfilePage').classList.remove('open')"><i class="ti ti-arrow-left"></i> Nazad</button>
+      <span style="font-size:13px;font-weight:500" id="profilePageTitle">Profil klijenta</span>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="openEditClientFromProfile()"><i class="ti ti-edit"></i> Izmeni</button>
+    </div>
+    <div id="clientProfileContent"></div>
+  </div>
+
+  <!-- Overlay: Detalji nekretnine -->
+  <div class="overlay-page" id="propDetailPage">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <button class="btn" onclick="G('propDetailPage').classList.remove('open')"><i class="ti ti-arrow-left"></i> Nazad</button>
+      <span style="font-size:13px;font-weight:500" id="propDetailTitle">Detalji nekretnine</span>
+      <button class="btn btn-primary" id="btnEditPropDetail" style="margin-left:auto" onclick="openEditPropFromDetail()"><i class="ti ti-edit"></i> Izmeni</button>
+    </div>
+    <div id="propDetailContent"></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- MODALI -->
+<div class="modal-wrap" id="modal-prop">
+<div class="modal">
+  <h3 id="propModalTitle">Nova nekretnina</h3>
+  <div class="f2">
+    <div class="fr"><label>Naziv</label><input id="f-naziv" type="text" placeholder="npr. Stan Liman 3"></div>
+    <div class="fr"><label>Tip</label><select id="f-tip"><option value="stan">Stan</option><option value="kuca">Kuća</option><option value="zemljiste">Zemljište</option><option value="poslovni">Poslovni</option><option value="novogradnja">Novogradnja</option><option value="izdavanje">Izdavanje</option></select></div>
+  </div>
+  <div class="fr"><label>Adresa</label><input id="f-adresa" type="text"></div>
+  <div class="f3">
+    <div class="fr"><label>Opština</label><input id="f-opstina" type="text"></div>
+    <div class="fr"><label>m²</label><input id="f-kv" type="number"></div>
+    <div class="fr"><label>Cena (€)</label><input id="f-cena" type="number"></div>
+  </div>
+  <div class="f3">
+    <div class="fr"><label>Struktura</label><select id="f-struktura"><option value="">—</option><option value="garsonjera">Garsonjera</option><option value="1.0">1.0</option><option value="1.5">1.5</option><option value="2.0">2.0</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0+</option></select></div>
+    <div class="fr"><label>Sprat</label><input id="f-sprat" type="text" placeholder="3/5"></div>
+    <div class="fr"><label>Spratnost</label><input id="f-spratnost" type="text" placeholder="P+4"></div>
+  </div>
+  <div class="f3">
+    <div class="fr"><label>Grejanje</label><select id="f-grejanje"><option value="">—</option><option value="CG">Centralno</option><option value="etazno">Etažno</option><option value="podno">Podno</option><option value="struja">Struja</option><option value="gas">Gas</option><option value="klima">Klima</option></select></div>
+    <div class="fr"><label>Pravna forma</label><select id="f-pravna"><option value="">—</option><option value="uknjizeno">Uknjiženo</option><option value="neuknj">Nije uknjiženo</option><option value="list_nepokr">List nepokretnosti</option><option value="predugovor">Predugovor</option></select></div>
+    <div class="fr"><label>Plaćanje</label><select id="f-placanje"><option value="">—</option><option value="gotovina">Gotovina</option><option value="kredit">Kredit</option><option value="zamena">Zamena</option><option value="kombinovano">Kombinovano</option></select></div>
+  </div>
+  <div class="f3">
+    <div class="fr"><label>Lift</label><select id="f-lift"><option value="">—</option><option value="da">Da</option><option value="ne">Ne</option></select></div>
+    <div class="fr"><label>Parking</label><select id="f-parking"><option value="">—</option><option value="da">Da</option><option value="ne">Ne</option><option value="garazno">Garažno</option></select></div>
+    <div class="fr"><label>Stanje</label><select id="f-stanje"><option value="">—</option><option value="novo">Novo</option><option value="dobro">Dobro</option><option value="srednje">Srednje</option><option value="losije">Lošije</option></select></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Status</label><select id="f-status"><option value="slobodno">Slobodno</option><option value="iznajmljeno">Iznajmljeno</option><option value="rezervisano">Rezervisano</option><option value="prodato">Prodato</option></select></div>
+    <div class="fr"><label>Kanal dolaska</label><select id="f-kanal"><option value="">—</option><option value="poziv">Direktan poziv</option><option value="web">Web forma</option><option value="portal">Oglasni portal</option><option value="preporuka">Preporuka</option><option value="drustvene">Druš. mreže</option><option value="email">Email</option><option value="licno">Lično</option></select></div>
+  </div>
+  <div class="fr"><label>Agent zadužen</label><select id="f-agent-prop"><option value="">—</option></select></div>
+  <div class="fr"><label>Klijent</label><select id="f-klijent"><option value="">— bez klijenta —</option></select></div>
+  <div class="fr"><label>URL oglasa na portalu / sajtu</label>
+    <div class="portal-link-row">
+      <input id="f-portalurl" type="url" placeholder="https://portal.rs/oglas/...">
+      <button class="btn btn-sm" onclick="if(G('f-portalurl').value)window.open(G('f-portalurl').value,'_blank')" aria-label="Otvori link"><i class="ti ti-external-link"></i></button>
+    </div>
+  </div>
+  <div class="fr"><label>Napomena</label><textarea id="f-napomena"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('prop')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveProperty()"><i class="ti ti-check"></i> Sačuvaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-client">
+<div class="modal" style="width:480px">
+  <h3>Klijent</h3>
+  <div class="f2">
+    <div class="fr"><label>Ime</label><input id="c-ime" type="text"></div>
+    <div class="fr"><label>Prezime</label><input id="c-prezime" type="text"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Telefon</label><input id="c-tel" type="text"></div>
+    <div class="fr"><label>Email</label><input id="c-email" type="email"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Tip klijenta</label><select id="c-agencija"><option value="nase">Naš klijent</option><option value="druge">Klijent druge agencije</option></select></div>
+    <div class="fr"><label>Naziv agencije</label><input id="c-agnaziv" type="text"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Interes</label><select id="c-interes"><option value="kupovina">Kupovina</option><option value="iznajmljivanje">Iznajmljivanje</option><option value="prodaja">Prodaja</option><option value="investicija">Investicija</option></select></div>
+    <div class="fr"><label>Kanal dolaska</label><select id="c-kanal"><option value="">—</option><option value="poziv">Direktan poziv</option><option value="web">Web forma</option><option value="portal">Oglasni portal</option><option value="preporuka">Preporuka</option><option value="drustvene">Druš. mreže</option><option value="email">Email</option><option value="licno">Lično</option></select></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Budžet (€)</label><input id="c-budzet" type="number"></div>
+    <div class="fr"><label>Zaduženi agent</label><select id="c-agent"><option value="">—</option></select></div>
+  </div>
+  <div class="fr"><label>Napomena</label><textarea id="c-napomena"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('client')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveClient()"><i class="ti ti-check"></i> Sačuvaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-teren">
+<div class="modal" style="width:440px">
+  <h3 id="terenModalTitle">Zakaži teren</h3>
+  <div class="f2">
+    <div class="fr"><label>Datum</label><input id="t-datum" type="date"></div>
+    <div class="fr"><label>Vreme</label><input id="t-vreme" type="time" value="10:00"></div>
+  </div>
+  <div class="fr"><label>Nekretnina</label><select id="t-nek"><option value="">—</option></select></div>
+  <div class="fr"><label>Klijent</label><select id="t-kli"><option value="">—</option></select></div>
+  <div class="f2">
+    <div class="fr"><label>Agent</label><select id="t-agt"><option value="">—</option></select></div>
+    <div class="fr"><label>Trajanje (min)</label><input id="t-traj" type="number" value="30"></div>
+  </div>
+  <div class="fr"><label>Status</label><select id="t-stat"><option value="zakazan">Zakazan</option><option value="obavljen">Obavljen</option><option value="otkazan">Otkazan</option></select></div>
+  <div class="fr"><label>Napomena</label><textarea id="t-nap"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('teren')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveTeren()"><i class="ti ti-check"></i> Sačuvaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-kanal">
+<div class="modal" style="width:440px">
+  <h3>Novi kontakt / komunikacija</h3>
+  <div class="f2">
+    <div class="fr"><label>Klijent</label><select id="k-kli"><option value="">—</option></select></div>
+    <div class="fr"><label>Ime kontakta</label><input id="k-kontakt" type="text" placeholder="Ako nije u bazi"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Kanal</label><select id="k-kanal"><option value="poziv">Direktan poziv</option><option value="web">Web forma</option><option value="portal">Oglasni portal</option><option value="preporuka">Preporuka</option><option value="drustvene">Druš. mreže</option><option value="email">Email</option><option value="licno">Lično</option></select></div>
+    <div class="fr"><label>Datum</label><input id="k-datum" type="date"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Agent</label><select id="k-agt"><option value="">—</option></select></div>
+    <div class="fr"><label>Nekretnina</label><select id="k-nek"><option value="">—</option></select></div>
+  </div>
+  <div class="fr"><label>Ishod</label><select id="k-ishod"><option value="zainteresovan">Zainteresovan</option><option value="zakazan_teren">Zakazan teren</option><option value="nije_zainteresovan">Nije zainteresovan</option><option value="ponovo">Ponovo kontaktirati</option></select></div>
+  <div class="fr"><label>Napomena</label><textarea id="k-nap"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('kanal')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveKanal()"><i class="ti ti-check"></i> Sačuvaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-agent">
+<div class="modal" style="width:420px">
+  <h3 id="agentModalTitle">Novi agent</h3>
+  <div class="f2">
+    <div class="fr"><label>Ime</label><input id="ag-ime" type="text"></div>
+    <div class="fr"><label>Prezime</label><input id="ag-prezime" type="text"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Telefon</label><input id="ag-tel" type="text"></div>
+    <div class="fr"><label>Email</label><input id="ag-email" type="email"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Status</label><select id="ag-status"><option value="aktivan">Aktivan</option><option value="teren">Na terenu</option><option value="privremeno">Privremeno neaktivan</option><option value="neaktivan">Neaktivan</option><option value="napustio">Napustio agenciju</option></select></div>
+    <div class="fr"><label>Specijalizacija</label><select id="ag-spec"><option value="prodaja">Prodaja</option><option value="iznajmljivanje">Iznajmljivanje</option><option value="novogradnja">Novogradnja</option><option value="komercijalni">Komercijalni</option><option value="sve">Sve vrste</option></select></div>
+  </div>
+  <div class="fr"><label>Napomena</label><textarea id="ag-nap"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('agent')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveAgent()"><i class="ti ti-check"></i> Sačuvaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-newuser">
+<div class="modal" style="width:440px">
+  <h3 id="newuserTitle">Novi korisnik sistema</h3>
+  <div class="f2">
+    <div class="fr"><label>Ime</label><input id="nu-ime" type="text"></div>
+    <div class="fr"><label>Prezime</label><input id="nu-prezime" type="text"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Korisničko ime</label><input id="nu-user" type="text"></div>
+    <div class="fr"><label>Lozinka</label><input id="nu-pass" type="password" placeholder="Ostavite prazno da zadržite staru"></div>
+  </div>
+  <div class="f2">
+    <div class="fr"><label>Uloga</label><select id="nu-role" onchange="onRoleChange()"><option value="admin">Admin</option><option value="agent">Agent</option></select></div>
+    <div class="fr" id="nu-agent-row"><label>Poveži sa agentom</label><select id="nu-agent"><option value="">—</option></select></div>
+  </div>
+  <div id="nu-perms-wrap" style="margin-top:4px">
+    <div style="font-size:11px;font-weight:500;margin-bottom:6px;color:var(--color-text-secondary)">Prava agenta</div>
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px">
+      <div class="perm-row"><span>Dodavanje nekretnina</span><button class="toggle on" id="p-add-prop" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Izmena svojih nekretnina</span><button class="toggle on" id="p-edit-own" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Promena statusa nekretnine</span><button class="toggle on" id="p-status" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Zakazivanje terena</span><button class="toggle on" id="p-teren" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Dodavanje klijenata</span><button class="toggle on" id="p-clients" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Dodavanje napomena/komentara</span><button class="toggle on" id="p-comments" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Upravljanje kanalima</span><button class="toggle off" id="p-kanali" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Brisanje zapisa</span><button class="toggle off" id="p-delete" onclick="togglePerm(this)"></button></div>
+      <div class="perm-row"><span>Pristup statistikama</span><button class="toggle on" id="p-stats" onclick="togglePerm(this)"></button></div>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('newuser')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveUser()"><i class="ti ti-check"></i> Sačuvaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-notif">
+<div class="modal" style="width:400px">
+  <h3>Novo obaveštenje</h3>
+  <div class="f2">
+    <div class="fr"><label>Naslov</label><input id="n-naslov" type="text"></div>
+    <div class="fr"><label>Tip</label><select id="n-tip"><option value="info">Informacija</option><option value="warn">Upozorenje</option><option value="urgent">Hitno</option></select></div>
+  </div>
+  <div class="fr"><label>Poruka</label><textarea id="n-poruka"></textarea></div>
+  <div class="fr"><label>Za korisnika (prazno = svi)</label><select id="n-user"><option value="">Svi</option></select></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('notif')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveNotif()"><i class="ti ti-check"></i> Pošalji</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-comment">
+<div class="modal" style="width:400px">
+  <h3>Novi komentar</h3>
+  <div class="fr"><label>Tip</label><select id="cm-tip"><option value="napomena">Napomena</option><option value="kontakt">Kontakt ostvaren</option><option value="prenositi">Zahtev za prenos klijenta</option><option value="prenos_ok">Prenos obavljen</option><option value="odbiti">Odbijen klijent</option></select></div>
+  <div class="fr"><label>Novi agent (za prenos)</label><select id="cm-noviagt"><option value="">—</option></select></div>
+  <div class="fr"><label>Komentar</label><textarea id="cm-tekst" style="height:70px"></textarea></div>
+  <div class="modal-actions">
+    <button class="btn" onclick="closeModal('comment')">Odustani</button>
+    <button class="btn btn-primary" onclick="saveComment()"><i class="ti ti-check"></i> Dodaj</button>
+  </div>
+</div>
+</div>
+
+<div class="modal-wrap" id="modal-profile">
+<div class="modal" style="width:360px">
+  <h3>Moj profil</h3>
+  <div id="profileContent"></div>
+  <div class="modal-actions">
+    <button class="btn" style="color:#A32D2D;background:#FCEBEB;border-color:#F09595" onclick="doLogout()"><i class="ti ti-logout"></i> Odjavi se</button>
+    <button class="btn" onclick="closeModal('profile')">Zatvori</button>
+  </div>
+</div>
+</div>
+
+<script>
+const KEYS={P:'bo5_props',C:'bo5_clients',T:'bo5_ter',K:'bo5_kan',A:'bo5_agt',N:'bo5_notif',CM:'bo5_cm',U:'bo5_users'};
+let currentUser=null,editingIds={},profileClientId=null,detailPropId=null;
+let activeClientTab='nase',activeTerenTab='zakazani';
+
+function ld(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}}
+function sv(k,d){localStorage.setItem(k,JSON.stringify(d))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function G(id){return document.getElementById(id)}
+function gP(){return ld(KEYS.P)} function gC(){return ld(KEYS.C)} function gT(){return ld(KEYS.T)}
+function gK(){return ld(KEYS.K)} function gA(){return ld(KEYS.A)} function gN(){return ld(KEYS.N)}
+function gCM(){return ld(KEYS.CM)} function gU(){return ld(KEYS.U)}
+
+const TL={stan:'Stan',kuca:'Kuća',zemljiste:'Zemljište',poslovni:'Poslovni',novogradnja:'Novogradnja',izdavanje:'Izdavanje'};
+const TI={stan:'🏙️',kuca:'🏠',zemljiste:'🌿',poslovni:'🏢',novogradnja:'🏗️',izdavanje:'🔑'};
+const SL={slobodno:'Slobodno',iznajmljeno:'Iznajmljeno',prodato:'Prodato',rezervisano:'Rezervisano'};
+const SB={slobodno:'badge-free',iznajmljeno:'badge-rented',prodato:'badge-sold',rezervisano:'badge-reserved'};
+const KL={poziv:'Direktan poziv',web:'Web forma',portal:'Oglasni portal',preporuka:'Preporuka',drustvene:'Druš. mreže',email:'Email',licno:'Lično'};
+const KC={poziv:'kb-poziv',web:'kb-web',portal:'kb-portal',preporuka:'kb-preporuka',drustvene:'kb-drustvene',email:'kb-email',licno:'kb-licno'};
+const ASL={aktivan:'Aktivan',teren:'Na terenu',privremeno:'Priv. neaktivan',neaktivan:'Neaktivan',napustio:'Napustio'};
+const ASC={aktivan:'as-aktivan',teren:'as-teren',privremeno:'as-privremeno',neaktivan:'as-neaktivan',napustio:'as-napustio'};
+const ADC={aktivan:'dot-aktivan',teren:'dot-teren',privremeno:'dot-privremeno',neaktivan:'dot-neaktivan',napustio:'dot-napustio'};
+const ACOLS=['#EEEDFE:#534AB7','#E1F5EE:#0F6E56','#FAEEDA:#854F0B','#FBEAF0:#993556','#E6F1FB:#185FA5','#EAF3DE:#3B6D11'];
+const PERMS=['add-prop','edit-own','status','teren','clients','comments','kanali','delete','stats'];
+const PERM_LABELS={'add-prop':'Dodavanje nekretnina','edit-own':'Izmena svojih nekretnina','status':'Promena statusa','teren':'Zakazivanje terena','clients':'Dodavanje klijenata','comments':'Napomene/komentari','kanali':'Upravljanje kanalima','delete':'Brisanje zapisa','stats':'Statistike'};
+
+function agCols(idx){const p=ACOLS[idx%ACOLS.length].split(':');return{bg:p[0],fg:p[1]}}
+function kBadge(k){return k?`<span class="kb ${KC[k]||''}">${KL[k]||k}</span>`:''}
+function sBadge(s){return`<span class="badge ${SB[s]||''}">${SL[s]||s}</span>`}
+function isAdmin(){return currentUser&&currentUser.role==='admin'}
+function hasPerm(p){if(isAdmin())return true;return currentUser&&currentUser.perms&&currentUser.perms.includes(p)}
+function canEditProp(prop){if(isAdmin())return true;return prop.agentId===currentUser.agentId}
+function canDeleteProp(prop){if(isAdmin()&&hasPerm('delete'))return true;if(hasPerm('delete')&&prop.agentId===currentUser.agentId)return true;return false}
+
+function initUsers(){
+  if(gU().length)return;
+  sv(KEYS.U,[{id:'admin1',username:'admin',password:'admin123',role:'admin',ime:'Admin',prezime:'Sistem',perms:PERMS,agentId:null}]);
+}
+
+function doLogin(){
+  const u=G('li-user').value.trim();const p=G('li-pass').value;
+  const found=gU().find(x=>x.username===u&&x.password===p);
+  if(!found){G('li-err').style.display='block';return;}
+  currentUser=found;G('li-err').style.display='none';
+  G('loginScreen').style.display='none';
+  G('mainApp').style.display='block';
+  setupUI();renderAll();
+}
+
+function doLogout(){
+  currentUser=null;closeModal('profile');
+  G('mainApp').style.display='none';
+  G('loginScreen').style.display='flex';
+  G('li-user').value='';G('li-pass').value='';
+}
+
+function setupUI(){
+  const initials=((currentUser.ime||'')[0]||'A').toUpperCase()+((currentUser.prezime||'')[0]||'').toUpperCase();
+  const av=G('topAvatar');av.style.background=isAdmin()?'#EEEDFE':'#E1F5EE';av.style.color=isAdmin()?'#3C3489':'#085041';av.textContent=initials;
+  G('topName').textContent=currentUser.ime+' '+currentUser.prezime;
+  const rb=G('topRole');rb.textContent=isAdmin()?'Admin':'Agent';rb.className='role-badge '+(isAdmin()?'rb-admin':'rb-agent');
+  G('notifWrap').style.display='flex';
+  if(isAdmin())G('btnNewNotif').style.display='flex';
+  if(!isAdmin()){
+    const hide=(id)=>{const el=G(id);if(el)el.classList.add('disabled')};
+    hide('nav-korisnici');
+    if(!hasPerm('kanali'))hide('nav-kanali');
+    if(!hasPerm('stats'))hide('nav-statistike');
+  }
+  const fAgent=G('filterAgent');
+  if(isAdmin()&&fAgent){fAgent.style.display='';const agenti=gA();fAgent.innerHTML='<option value="">Svi agenti</option>'+agenti.map(a=>`<option value="${a.id}">${a.ime} ${a.prezime}</option>`).join('')}
+}
+
+function renderAll(){renderMetrics();renderMyProps();renderNekTable();renderClientTable();renderTereniList();renderKanalTable();renderAgenti();renderStats();renderUpcoming();renderDashNotifs();updateNotifBadge();renderUsersTable()}
+
+function renderMetrics(){
+  const p=gP();const myP=isAdmin()?p:p.filter(x=>x.agentId===currentUser.agentId);
+  const h=`<div class="metric"><div class="metric-label">${isAdmin()?'Sve nekretnine':'Moje nekretnine'}</div><div class="metric-value">${myP.length}</div></div>
+    <div class="metric"><div class="metric-label">Slobodne</div><div class="metric-value" style="color:#3B6D11">${myP.filter(x=>x.status==='slobodno').length}</div></div>
+    <div class="metric"><div class="metric-label">${isAdmin()?'Klijenti':'Moji klijenti'}</div><div class="metric-value">${isAdmin()?gC().length:gC().filter(c=>c.agentId===currentUser.agentId).length}</div></div>
+    <div class="metric"><div class="metric-label">Aktivni agenti</div><div class="metric-value" style="color:#185FA5">${gA().filter(a=>a.status==='aktivan'||a.status==='teren').length}</div></div>`;
+  ['metricsBar','statsMetrics'].forEach(id=>{const el=G(id);if(el)el.innerHTML=h});
+}
+
+function renderMyProps(){
+  const el=G('myPropCards');if(!el)return;
+  const props=isAdmin()?gP().slice(-4).reverse():gP().filter(p=>p.agentId===currentUser.agentId).slice(-4).reverse();
+  if(!props.length){el.innerHTML='<div class="empty-state">Nema nekretnina</div>';return;}
+  const bgMap={kuca:'#E1F5EE',poslovni:'#FAEEDA',zemljiste:'#EAF3DE',novogradnja:'#E6F1FB',izdavanje:'#FBEAF0',stan:'#EEEDFE'};
+  el.innerHTML=props.map(p=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:7px;cursor:pointer" onclick="openPropDetail('${p.id}')">
+    <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:${bgMap[p.tip]||'#EEEDFE'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${TI[p.tip]||'🏠'}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.naziv||'—'}</div>
+      <div style="font-size:10px;color:var(--color-text-secondary)">${p.adresa||'—'}</div>
+    </div>
+    <div style="text-align:right;flex-shrink:0">${sBadge(p.status)}<div style="font-size:10px;color:#534AB7;font-weight:500;margin-top:2px">${p.cena?'€'+Number(p.cena).toLocaleString():'—'}</div></div>
+  </div>`).join('');
+}
+
+function renderNekTable(){
+  const el=G('nekTable');if(!el)return;
+  const q=(G('searchInput')||{value:''}).value.toLowerCase();
+  const fs=(G('filterStatus')||{value:''}).value;
+  const ft=(G('filterType')||{value:''}).value;
+  const fa=isAdmin()?(G('filterAgent')||{value:''}).value:'';
+  const list=gP().filter(p=>{
+    const mQ=!q||(p.naziv||'').toLowerCase().includes(q)||(p.adresa||'').toLowerCase().includes(q)||(p.opstina||'').toLowerCase().includes(q);
+    return mQ&&(!fs||p.status===fs)&&(!ft||p.tip===ft)&&(!fa||p.agentId===fa);
+  });
+  const nc=G('nekCount');if(nc)nc.textContent=`(${list.length})`;
+  const clients=gC();const agenti=gA();
+  if(!list.length){el.innerHTML='<tr><td colspan="10" style="text-align:center;padding:14px;color:var(--color-text-secondary)">Nema rezultata</td></tr>';return;}
+  el.innerHTML=list.map(p=>{
+    const cl=clients.find(c=>c.id===p.klijentId);const ag=agenti.find(a=>a.id===p.agentId);
+    const isMine=p.agentId===currentUser.agentId;const canEdit=canEditProp(p);const canDel=canDeleteProp(p);
+    return`<tr style="${!isAdmin()&&!isMine?'opacity:.75':''}">
+      <td style="text-align:center">${isMine?'<span style="color:#534AB7;font-size:14px" title="Moja nekretnina">●</span>':'<span style="color:var(--color-border-secondary);font-size:14px">○</span>'}</td>
+      <td><span style="font-weight:500;cursor:pointer;color:#534AB7" onclick="openPropDetail('${p.id}')">${p.naziv||'—'}</span><br><span style="font-size:10px;color:var(--color-text-secondary)">${p.adresa||''}</span></td>
+      <td><span class="badge-tip">${TL[p.tip]||'—'}</span></td>
+      <td>${p.kv||'—'}</td>
+      <td style="color:#534AB7;font-weight:500">${p.cena?'€'+Number(p.cena).toLocaleString():'—'}</td>
+      <td>${sBadge(p.status)}</td>
+      <td style="font-size:10px">${p.opstina||'—'}</td>
+      <td style="font-size:10px">${ag?ag.ime[0]+'. '+ag.prezime:'—'}</td>
+      <td style="font-size:10px">${p.portalUrl?`<a href="${p.portalUrl}" target="_blank" rel="noopener" style="color:#534AB7;text-decoration:none;display:flex;align-items:center;gap:3px"><i class="ti ti-external-link" style="font-size:12px"></i>Portal</a>`:'<span style="color:var(--color-text-secondary)">—</span>'}</td>
+      <td>
+        ${canEdit?`<button class="btn btn-sm" onclick="editPropertyById('${p.id}')" title="Izmeni"><i class="ti ti-edit"></i></button>`:''}
+        ${hasPerm('status')&&(isAdmin()||isMine)?`<button class="btn btn-sm" onclick="quickStatus('${p.id}')" title="Promeni status"><i class="ti ti-refresh"></i></button>`:''}
+        ${canDel?`<button class="btn btn-sm" style="color:#A32D2D" onclick="deleteProp('${p.id}')" title="Obriši"><i class="ti ti-trash"></i></button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function quickStatus(id){
+  const props=gP();const i=props.findIndex(p=>p.id===id);if(i<0)return;
+  const order=['slobodno','rezervisano','iznajmljeno','prodato'];
+  props[i].status=order[(order.indexOf(props[i].status||'slobodno')+1)%order.length];
+  sv(KEYS.P,props);renderAll();
+}
+
+function switchClientTab(tab,el){
+  activeClientTab=tab;
+  document.querySelectorAll('.tab-bar .tab').forEach(t=>{if(t.id&&t.id.startsWith('tab-'))t.classList.remove('active')});
+  el.classList.add('active');G('clientTabTitle').textContent=tab==='nase'?'Naši klijenti':'Klijenti agencija';
+  renderClientTable();
+}
+
+function renderClientTable(){
+  const el=G('clientTable');if(!el)return;
+  let clients=gC().filter(c=>c.agencija===activeClientTab);
+  if(!isAdmin())clients=clients.filter(c=>c.agentId===currentUser.agentId||!c.agentId);
+  const props=gP();const agenti=gA();
+  if(!clients.length){el.innerHTML='<tr><td colspan="8" style="text-align:center;padding:14px;color:var(--color-text-secondary)">Nema klijenata</td></tr>';return;}
+  el.innerHTML=clients.map(c=>{
+    const count=props.filter(p=>p.klijentId===c.id).length;const ag=agenti.find(a=>a.id===c.agentId);const isMine=c.agentId===currentUser.agentId;
+    return`<tr>
+      <td><span style="font-weight:500;cursor:pointer;color:#534AB7" onclick="openClientProfile('${c.id}')">${c.ime} ${c.prezime}</span></td>
+      <td>${c.telefon||'—'}</td>
+      <td style="text-transform:capitalize;font-size:10px">${c.interes||'—'}</td>
+      <td>${kBadge(c.kanal)}</td>
+      <td style="font-size:10px">${c.budzet?'€'+Number(c.budzet).toLocaleString():'—'}</td>
+      <td style="font-size:10px">${ag?ag.ime[0]+'. '+ag.prezime:'—'}</td>
+      <td>${count?`<span style="color:#534AB7;font-weight:500">${count}</span>`:'—'}</td>
+      <td>${(isAdmin()||isMine)?`<button class="btn btn-sm" onclick="editClientById('${c.id}')"><i class="ti ti-edit"></i></button>`:''}
+          ${(isAdmin()&&hasPerm('delete'))?`<button class="btn btn-sm" style="color:#A32D2D" onclick="deleteClient('${c.id}')"><i class="ti ti-trash"></i></button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function switchTerenTab(tab,el){
+  activeTerenTab=tab;
+  document.querySelectorAll('.tab-bar .tab').forEach(t=>{if(t.id&&t.id.startsWith('ttab-'))t.classList.remove('active')});
+  el.classList.add('active');G('terenTabTitle').textContent={zakazani:'Zakazani tereni',obavljeni:'Obavljeni',svi:'Svi tereni'}[tab];
+  renderTereniList();
+}
+
+function renderTereniList(){
+  const el=G('tereniList');if(!el)return;
+  const props=gP();const clients=gC();const agenti=gA();
+  let tereni=gT();
+  if(!isAdmin())tereni=tereni.filter(t=>t.agentId===currentUser.agentId||!t.agentId);
+  if(activeTerenTab!=='svi')tereni=tereni.filter(t=>t.status===activeTerenTab);
+  tereni.sort((a,b)=>((b.datum||'')+(b.vreme||''))<((a.datum||'')+(a.vreme||''))?1:-1);
+  if(!tereni.length){el.innerHTML='<div class="empty-state">Nema terena</div>';return;}
+  const sBC={zakazan:'teren-badge-zakazan',obavljen:'teren-badge-obavljen',otkazan:'teren-badge-otkazan'};
+  const sBL={zakazan:'Zakazan',obavljen:'Obavljen',otkazan:'Otkazan'};
+  el.innerHTML=tereni.map(t=>{
+    const prop=props.find(p=>p.id===t.nekretnina);const cl=clients.find(c=>c.id===t.klijent);const ag=agenti.find(a=>a.id===t.agentId);
+    const isMine=t.agentId===currentUser.agentId;const canEdit=isAdmin()||(hasPerm('teren')&&isMine);
+    return`<div class="teren-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div><div style="font-size:12px;font-weight:500">${prop?prop.naziv||prop.adresa:'—'}</div>
+          <div style="font-size:10px;color:var(--color-text-secondary)">${prop?prop.adresa||'':'—'}</div></div>
+        <div style="display:flex;gap:4px">
+          ${canEdit?`<button class="btn btn-sm" onclick="editTerenById('${t.id}')"><i class="ti ti-edit"></i></button>`:''}
+          ${(isAdmin()&&hasPerm('delete'))?`<button class="btn btn-sm" style="color:#A32D2D" onclick="deleteTeren('${t.id}')"><i class="ti ti-trash"></i></button>`:''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="${sBC[t.status]||'teren-badge-zakazan'}">${sBL[t.status]||t.status}</span>
+        <span style="font-size:10px;color:var(--color-text-secondary)"><i class="ti ti-calendar" style="font-size:11px"></i> ${t.datum||'—'} ${t.vreme?'u '+t.vreme:''}</span>
+        ${cl?`<span style="font-size:10px;color:var(--color-text-secondary)"><i class="ti ti-user" style="font-size:11px"></i> ${cl.ime} ${cl.prezime}</span>`:''}
+        ${ag?`<span style="font-size:10px;color:var(--color-text-secondary)"><i class="ti ti-id-badge" style="font-size:11px"></i> ${ag.ime} ${ag.prezime}</span>`:''}
+      </div>
+      ${t.napomena?`<div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px;padding-top:6px;border-top:0.5px solid var(--color-border-tertiary)">${t.napomena}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderKanalTable(){
+  const el=G('kanalTable');if(!el)return;
+  let kanali=gK().slice().reverse();
+  if(!isAdmin())kanali=kanali.filter(k=>k.agentId===currentUser.agentId);
+  const clients=gC();const props=gP();const agenti=gA();
+  if(!kanali.length){el.innerHTML='<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--color-text-secondary)">Nema komunikacija</td></tr>';return;}
+  const iHL={zainteresovan:'<span style="color:#3B6D11;font-size:11px">Zainteresovan</span>',zakazan_teren:'<span style="color:#185FA5;font-size:11px">Zakazan teren</span>',nije_zainteresovan:'<span style="color:#A32D2D;font-size:11px">Nije zainteresovan</span>',ponovo:'<span style="color:#534AB7;font-size:11px">Ponovo kontaktirati</span>'};
+  el.innerHTML=kanali.map(k=>{
+    const cl=clients.find(c=>c.id===k.klijentId);const ag=agenti.find(a=>a.id===k.agentId);
+    return`<tr>
+      <td>${cl?`<span style="cursor:pointer;color:#534AB7" onclick="openClientProfile('${cl.id}')">${cl.ime} ${cl.prezime}</span>`:k.kontakt||'—'}</td>
+      <td>${kBadge(k.kanal)}</td><td style="font-size:10px">${k.datum||'—'}</td>
+      <td style="font-size:10px">${ag?ag.ime[0]+'. '+ag.prezime:'—'}</td>
+      <td>${iHL[k.ishod]||k.ishod||'—'}</td>
+      <td style="font-size:10px;color:var(--color-text-secondary)">${(k.napomena||'—').substring(0,30)}</td>
+      <td>${isAdmin()||k.agentId===currentUser.agentId?`<button class="btn btn-sm" onclick="editKanalById('${k.id}')"><i class="ti ti-edit"></i></button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAgenti(){
+  const el=G('agentiGrid');if(!el)return;
+  const agenti=gA();const ac=G('agentiCount');if(ac)ac.textContent=`(${agenti.length})`;
+  const users=gU();const tAll=gT();
+  if(!agenti.length){el.innerHTML='<div class="empty-state" style="grid-column:1/-1">Nema agenata</div>';return;}
+  el.innerHTML=agenti.map((a,idx)=>{
+    const cols=agCols(idx);const init=((a.ime||'')[0]||'').toUpperCase()+((a.prezime||'')[0]||'').toUpperCase();
+    const tc=tAll.filter(t=>t.agentId===a.id&&t.status==='zakazan').length;
+    const pc=gP().filter(p=>p.agentId===a.id).length;
+    const linkedUser=users.find(u=>u.agentId===a.id);
+    return`<div class="agent-card">
+      <div style="width:36px;height:36px;border-radius:50%;background:${cols.bg};color:${cols.fg};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0">${init}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
+          <div style="width:7px;height:7px;border-radius:50%;flex-shrink:0" class="${ADC[a.status]||'dot-neaktivan'}"></div>
+          <strong style="font-size:12px">${a.ime} ${a.prezime}</strong>
+        </div>
+        <div style="margin-bottom:3px"><span class="badge ${ASC[a.status]||'as-neaktivan'}">${ASL[a.status]||a.status}</span></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">${pc} nekret. · ${tc} terena</div>
+        ${linkedUser?`<div style="font-size:10px;color:#534AB7;margin-top:2px"><i class="ti ti-user-check" style="font-size:11px"></i> ${linkedUser.username}</div>`:'<div style="font-size:10px;color:var(--color-text-tertiary);margin-top:2px">Nema login naloga</div>'}
+      </div>
+      ${isAdmin()?`<div style="display:flex;flex-direction:column;gap:3px">
+        <button class="btn btn-sm" onclick="editAgentById('${a.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm" style="color:#A32D2D" onclick="deleteAgent('${a.id}')"><i class="ti ti-trash"></i></button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderUsersTable(){
+  const el=G('usersTable');if(!el)return;
+  if(!isAdmin()){el.innerHTML='<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--color-text-secondary)">Samo admin može da vidi korisnike</td></tr>';return;}
+  const users=gU();const agenti=gA();
+  el.innerHTML=users.map((u,idx)=>{
+    const cols=agCols(idx);const init=((u.ime||'')[0]||'').toUpperCase()+((u.prezime||'')[0]||'').toUpperCase();
+    const ag=agenti.find(a=>a.id===u.agentId);const permCount=u.perms?u.perms.length:0;
+    return`<tr>
+      <td><div style="width:26px;height:26px;border-radius:50%;background:${cols.bg};color:${cols.fg};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500">${init}</div></td>
+      <td><strong>${u.ime} ${u.prezime}</strong></td>
+      <td style="font-size:11px">${u.username}</td>
+      <td><span class="badge ${u.role==='admin'?'rb-admin':'rb-agent'}">${u.role==='admin'?'Admin':'Agent'}</span></td>
+      <td style="font-size:10px;color:var(--color-text-secondary)">${u.role==='admin'?'Sva prava':permCount+' od '+PERMS.length+' prava'}</td>
+      <td style="font-size:10px">${ag?ag.ime+' '+ag.prezime:'—'}</td>
+      <td><button class="btn btn-sm" onclick="editUserById('${u.id}')"><i class="ti ti-edit"></i></button>
+          ${u.id!=='admin1'?`<button class="btn btn-sm" style="color:#A32D2D" onclick="deleteUser('${u.id}')"><i class="ti ti-trash"></i></button>`:''}</td>
+    </tr>`;
+  }).join('');
+  renderPermMatrix();
+}
+
+function renderPermMatrix(){
+  const el=G('permMatrix');if(!el)return;
+  el.innerHTML=`<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px">
+    ${PERMS.map(p=>`<div class="perm-row"><span>${PERM_LABELS[p]}</span><span class="badge" style="${['add-prop','edit-own','status','teren','clients','comments','stats'].includes(p)?'background:#EAF3DE;color:#3B6D11':'background:#F1EFE8;color:#5F5E5A'}">${['add-prop','edit-own','status','teren','clients','comments','stats'].includes(p)?'Uključeno':'Isključeno'}</span></div>`).join('')}
+  </div>`;
+}
+
+function renderUpcoming(){
+  const el=G('upcomingTereni');if(!el)return;
+  const today=new Date().toISOString().slice(0,10);
+  let tereni=gT().filter(t=>t.status==='zakazan'&&(t.datum||'')>=today);
+  if(!isAdmin())tereni=tereni.filter(t=>t.agentId===currentUser.agentId);
+  tereni.sort((a,b)=>a.datum>b.datum?1:-1);tereni=tereni.slice(0,4);
+  const props=gP();const clients=gC();const agenti=gA();
+  if(!tereni.length){el.innerHTML='<div style="font-size:11px;color:var(--color-text-secondary)">Nema zakazanih terena</div>';return;}
+  el.innerHTML=tereni.map(t=>{
+    const prop=props.find(p=>p.id===t.nekretnina);const cl=clients.find(c=>c.id===t.klijent);const ag=agenti.find(a=>a.id===t.agentId);
+    return`<div style="display:flex;gap:9px;padding:8px 11px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px">
+      <div style="background:#EEEDFE;color:#534AB7;border-radius:var(--border-radius-md);padding:4px 7px;font-size:10px;font-weight:500;min-width:46px;text-align:center">${t.datum||'—'}<br>${t.vreme||''}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prop?prop.naziv||prop.adresa:'—'}</div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">${cl?cl.ime+' '+cl.prezime:'—'}${ag?' · '+ag.ime+' '+ag.prezime:''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashNotifs(){
+  const el=G('dashNotifs');if(!el)return;
+  const uid=currentUser.id;
+  const notifs=gN().filter(n=>!n.targetUserId||n.targetUserId===uid).slice(-3).reverse();
+  if(!notifs.length){el.innerHTML='<div style="font-size:11px;color:var(--color-text-secondary)">Nema obaveštenja</div>';return;}
+  const tc={info:'nt-info',warn:'nt-warn',urgent:'nt-urgent'};const tl={info:'Info',warn:'Upozorenje',urgent:'Hitno'};
+  el.innerHTML=notifs.map(n=>`<div style="padding:8px 11px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px">
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">
+      <span class="badge ${tc[n.tip]||'nt-info'}" style="font-size:9px">${tl[n.tip]}</span>
+      <strong style="font-size:11px">${n.naslov||'—'}</strong>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary)">${n.poruka||''}</div>
+  </div>`).join('');
+}
+
+function updateNotifBadge(){
+  if(!currentUser)return;
+  const uid=currentUser.id;
+  const u=gN().filter(n=>(!n.targetUserId||n.targetUserId===uid)&&!n.read).length;
+  const el=G('notifCount');if(!el)return;
+  if(u>0){el.textContent=u;el.classList.add('show')}else{el.textContent='';el.classList.remove('show')}
+}
+
+function toggleNotifPanel(){const p=G('notifPanel');p.classList.toggle('open');if(p.classList.contains('open'))renderNotifPanel()}
+function renderNotifPanel(){
+  const el=G('notifList');if(!el)return;
+  const uid=currentUser.id;
+  const notifs=gN().filter(n=>!n.targetUserId||n.targetUserId===uid).slice().reverse();
+  if(!notifs.length){el.innerHTML='<div class="empty-state">Nema obaveštenja</div>';return;}
+  const tc={info:'nt-info',warn:'nt-warn',urgent:'nt-urgent'};const tl={info:'Info',warn:'Upozorenje',urgent:'Hitno'};
+  el.innerHTML=notifs.map(n=>`<div style="padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;background:${n.read?'':'var(--color-background-info)'}" onclick="markRead('${n.id}')">
+    <div style="display:flex;gap:5px;align-items:center;margin-bottom:2px">
+      <span class="badge ${tc[n.tip]||'nt-info'}" style="font-size:9px">${tl[n.tip]}</span>
+      <strong style="font-size:11px">${n.naslov||'—'}</strong>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary)">${n.poruka||''}</div>
+  </div>`).join('');
+}
+function markRead(id){const ns=gN();const i=ns.findIndex(n=>n.id===id);if(i>=0){ns[i].read=true;sv(KEYS.N,ns)}renderNotifPanel();updateNotifBadge()}
+function markAllRead(){sv(KEYS.N,gN().map(n=>({...n,read:true})));renderNotifPanel();updateNotifBadge()}
+
+function renderStats(){
+  const props=gP();const t=props.length||1;
+  const sData=[['slobodno','#639922','Slobodne'],['iznajmljeno','#BA7517','Iznajmljene'],['prodato','#E24B4A','Prodato'],['rezervisano','#534AB7','Rezervisano']];
+  const sb=G('statusBars');if(sb)sb.innerHTML=sData.map(([s,c,l])=>{const n=props.filter(p=>p.status===s).length;return`<div class="bar-row"><span style="width:80px;color:var(--color-text-secondary);font-size:10px">${l}</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(n/t*100)}%;background:${c}"></div></div><span style="min-width:16px;text-align:right;font-size:11px">${n}</span></div>`}).join('');
+  const tData=[['stan','#534AB7'],['kuca','#1D9E75'],['zemljiste','#639922'],['poslovni','#BA7517'],['novogradnja','#378ADD'],['izdavanje','#D4537E']];
+  const tb=G('typeBars');if(tb)tb.innerHTML=tData.map(([tp,c])=>{const n=props.filter(p=>p.tip===tp).length;return`<div class="bar-row"><span style="width:80px;color:var(--color-text-secondary);font-size:10px">${TL[tp]}</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(n/t*100)}%;background:${c}"></div></div><span style="min-width:16px;text-align:right;font-size:11px">${n}</span></div>`}).join('');
+  const allK=[...gC().map(c=>c.kanal),...gK().map(k=>k.kanal)].filter(Boolean);const kt=allK.length||1;
+  const kData=[['poziv','#1D9E75'],['web','#185FA5'],['portal','#993C1D'],['preporuka','#534AB7'],['drustvene','#993556'],['email','#BA7517'],['licno','#639922']];
+  const kb=G('kanalBars');if(kb){const rows=kData.map(([k,c])=>{const n=allK.filter(x=>x===k).length;if(!n)return'';return`<div class="bar-row"><span style="width:80px;color:var(--color-text-secondary);font-size:10px">${KL[k]}</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(n/kt*100)}%;background:${c}"></div></div><span style="min-width:16px;text-align:right;font-size:11px">${n}</span></div>`}).filter(Boolean).join('');kb.innerHTML=rows||'<div style="font-size:11px;color:var(--color-text-secondary)">Nema podataka</div>'}
+  const agenti=gA();const apb=G('agentPropBars');
+  if(apb)apb.innerHTML=agenti.map((a,idx)=>{const n=props.filter(p=>p.agentId===a.id).length;const cols=agCols(idx);return`<div class="bar-row"><span style="width:80px;color:var(--color-text-secondary);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.ime} ${a.prezime[0]}.</span><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(n/t*100)}%;background:${cols.fg}"></div></div><span style="min-width:16px;text-align:right;font-size:11px">${n}</span></div>`}).join('')||'<div style="font-size:11px;color:var(--color-text-secondary)">Nema agenata</div>';
+}
+
+function openClientProfile(id){
+  profileClientId=id;const c=gC().find(x=>x.id===id);if(!c)return;
+  G('profilePageTitle').textContent=c.ime+' '+c.prezime;
+  renderClientProfileContent(id);G('clientProfilePage').classList.add('open');
+}
+function openEditClientFromProfile(){if(profileClientId)editClientById(profileClientId)}
+
+function renderClientProfileContent(id){
+  const c=gC().find(x=>x.id===id);if(!c)return;
+  const props=gP().filter(p=>p.klijentId===id);const agenti=gA();const ag=agenti.find(a=>a.id===c.agentId);
+  const cms=gCM().filter(cm=>cm.klijentId===id).slice().reverse();
+  const idx=gC().findIndex(x=>x.id===id);const cols=agCols(idx);
+  const init=((c.ime||'')[0]||'').toUpperCase()+((c.prezime||'')[0]||'').toUpperCase();
+  const canComment=hasPerm('comments');
+  const CT={napomena:'ct-napomena',kontakt:'ct-kontakt',prenositi:'ct-prenositi',prenos_ok:'ct-prenos_ok',odbiti:'ct-odbiti'};
+  const CL={napomena:'Napomena',kontakt:'Kontakt',prenositi:'Prenos — zahtev',prenos_ok:'Prenos — ok',odbiti:'Odbijen'};
+  G('clientProfileContent').innerHTML=`
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px">
+      <div style="width:46px;height:46px;border-radius:50%;background:${cols.bg};color:${cols.fg};display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;flex-shrink:0">${init}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500;margin-bottom:2px">${c.ime} ${c.prezime}</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px">${c.email||''} ${c.telefon?'· '+c.telefon:''}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          ${c.agencija==='druge'?`<span class="badge" style="background:#FAEEDA;color:#854F0B">${c.agnaziv||'Druga agencija'}</span>`:'<span class="badge badge-free">Naš klijent</span>'}
+          ${kBadge(c.kanal)}
+          ${c.budzet?`<span class="badge" style="background:#EEEDFE;color:#534AB7">€${Number(c.budzet).toLocaleString()}</span>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><label>Zaduženi agent</label><span>${ag?ag.ime+' '+ag.prezime:'Nije dodeljen'}</span></div>
+      <div class="info-card"><label>Interes</label><span style="text-transform:capitalize">${c.interes||'—'}</span></div>
+      <div class="info-card"><label>Nekretnine</label><span>${props.length}</span></div>
+    </div>
+    ${props.length?`<div class="section-header"><span class="section-title">Vezane nekretnine</span></div>
+    <div class="table-wrap" style="margin-bottom:12px"><table><thead><tr><th style="width:30%">Naziv</th><th style="width:25%">Adresa</th><th style="width:15%">Tip</th><th style="width:15%">Cena</th><th style="width:15%">Status</th></tr></thead>
+    <tbody>${props.map(p=>`<tr><td style="cursor:pointer;color:#534AB7" onclick="G('clientProfilePage').classList.remove('open');setTimeout(()=>openPropDetail('${p.id}'),50)">${p.naziv||'—'}</td><td style="font-size:10px">${p.adresa||'—'}</td><td><span class="badge-tip">${TL[p.tip]||'—'}</span></td><td style="font-size:11px;color:#534AB7">${p.cena?'€'+Number(p.cena).toLocaleString():'—'}</td><td>${sBadge(p.status)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    <div class="section-header"><span class="section-title">Komentari i aktivnost</span>${canComment?`<button class="btn btn-primary btn-sm" onclick="openCommentForClient('${id}')"><i class="ti ti-plus"></i> Dodaj</button>`:''}</div>
+    <div class="comment-box">
+      ${cms.length?cms.map(cm=>{const cmAg=agenti.find(a=>a.id===cm.agentId);const noviAg=agenti.find(a=>a.id===cm.noviAgentId);
+      return`<div class="comment-item">
+        <div class="comment-meta">
+          <span style="font-size:11px;font-weight:500">${cmAg?cmAg.ime+' '+cmAg.prezime:'Admin'}</span>
+          <span class="${CT[cm.tip]||'ct-napomena'}">${CL[cm.tip]||cm.tip}</span>
+          ${noviAg?`<span style="font-size:10px;color:var(--color-text-secondary)">→ ${noviAg.ime} ${noviAg.prezime}</span>`:''}
+          <span style="font-size:10px;color:var(--color-text-secondary);margin-left:auto">${cm.datum||''}</span>
+          ${isAdmin()?`<button class="btn btn-sm btn-ghost" style="color:#A32D2D;padding:1px 5px" onclick="deleteComment('${cm.id}','${id}')"><i class="ti ti-x" style="font-size:11px"></i></button>`:''}
+        </div>
+        <div style="font-size:12px">${cm.tekst||''}</div>
+      </div>`}).join(''):'<div class="empty-state">Nema komentara</div>'}
+    </div>`;
+}
+
+function openCommentForClient(clientId){
+  G('cm-tekst').value='';G('cm-tip').value='napomena';
+  const agenti=gA();const opts='<option value="">—</option>'+agenti.map(a=>`<option value="${a.id}">${a.ime} ${a.prezime}</option>`).join('');
+  G('cm-noviagt').innerHTML=opts;G('modal-comment').dataset.clientId=clientId;openModal('comment');
+}
+
+function saveComment(){
+  const tekst=G('cm-tekst').value.trim();if(!tekst){alert('Unesite tekst');return;}
+  const clientId=G('modal-comment').dataset.clientId;const cms=gCM();
+  const noviAgtId=G('cm-noviagt').value||null;
+  cms.push({id:uid(),klijentId:clientId,agentId:currentUser.agentId||null,noviAgentId:noviAgtId,tip:G('cm-tip').value,tekst,datum:new Date().toLocaleDateString('sr-RS')});
+  sv(KEYS.CM,cms);
+  if(noviAgtId){const clients=gC();const ci=clients.findIndex(c=>c.id===clientId);if(ci>=0){clients[ci].agentId=noviAgtId;sv(KEYS.C,clients)}}
+  closeModal('comment');renderClientProfileContent(clientId);
+}
+function deleteComment(cmId,clientId){sv(KEYS.CM,gCM().filter(c=>c.id!==cmId));renderClientProfileContent(clientId)}
+
+function openPropDetail(id){
+  detailPropId=id;const p=gP().find(x=>x.id===id);if(!p)return;
+  G('propDetailTitle').textContent=p.naziv||'Detalji nekretnine';
+  G('btnEditPropDetail').style.display=canEditProp(p)?'':'none';
+  renderPropDetailContent(id);G('propDetailPage').classList.add('open');
+}
+function openEditPropFromDetail(){if(detailPropId)editPropertyById(detailPropId)}
+
+function renderPropDetailContent(id){
+  const p=gP().find(x=>x.id===id);if(!p)return;
+  const clients=gC();const cl=clients.find(c=>c.id===p.klijentId);
+  const agenti=gA();const ag=agenti.find(a=>a.id===p.agentId);const tereni=gT().filter(t=>t.nekretnina===id);
+  const bgMap={kuca:'#E1F5EE',poslovni:'#FAEEDA',zemljiste:'#EAF3DE',novogradnja:'#E6F1FB',izdavanje:'#FBEAF0',stan:'#EEEDFE'};
+  const dR=(label,val)=>val?`<div class="detail-row"><label>${label}</label><span>${val}</span></div>`:'';
+  G('propDetailContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:13px 15px;margin-bottom:11px">
+      <div style="width:56px;height:56px;border-radius:var(--border-radius-md);background:${bgMap[p.tip]||'#EEEDFE'};display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${TI[p.tip]||'🏠'}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500;margin-bottom:2px">${p.naziv||'—'}</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:5px">${p.adresa||''}${p.opstina?' · '+p.opstina:''}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+          <span class="badge-tip">${TL[p.tip]||'—'}</span>${sBadge(p.status)}
+          ${p.cena?`<span class="badge" style="background:#EEEDFE;color:#534AB7">€${Number(p.cena).toLocaleString()}</span>`:''}
+          ${ag?`<span class="badge" style="background:#E1F5EE;color:#085041"><i class="ti ti-id-badge" style="font-size:11px"></i> ${ag.ime} ${ag.prezime}</span>`:''}
+        </div>
+        ${p.portalUrl?`<div style="margin-top:7px"><a href="${p.portalUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#534AB7;text-decoration:none;padding:3px 8px;border:0.5px solid #AFA9EC;border-radius:var(--border-radius-md)"><i class="ti ti-external-link" style="font-size:13px"></i> Otvori oglas na portalu</a></div>`:''}
+      </div>
+    </div>
+    <div class="prop-detail-grid">
+      <div class="detail-section"><h4>Prostorna specifikacija</h4>${dR('Kvadratura',(p.kv||p.povrsina)?(p.kv||p.povrsina)+' m²':null)}${dR('Struktura',p.struktura)}${dR('Sprat',p.sprat)}${dR('Spratnost',p.spratnost)}${dR('Opština',p.opstina)}</div>
+      <div class="detail-section"><h4>Tehničke karakteristike</h4>${dR('Grejanje',p.grejanje)}${dR('Lift',p.lift)}${dR('Parking',p.parking)}${dR('Stanje',p.stanje)}</div>
+      <div class="detail-section"><h4>Pravno i finansijsko</h4>${dR('Pravna forma',p.pravna)}${dR('Način plaćanja',p.placanje)}${dR('Cena',p.cena?'€'+Number(p.cena).toLocaleString():null)}</div>
+      <div class="detail-section"><h4>Klijent i kontakt</h4>
+        ${cl?`<div class="detail-row"><label>Klijent</label><span style="cursor:pointer;color:#534AB7" onclick="G('propDetailPage').classList.remove('open');setTimeout(()=>openClientProfile('${cl.id}'),50)">${cl.ime} ${cl.prezime}</span></div>`:'<div style="font-size:11px;color:var(--color-text-secondary)">Nema vezanog klijenta</div>'}
+        ${dR('Kanal',KL[p.kanal]||p.kanal)}${dR('Agent',ag?ag.ime+' '+ag.prezime:null)}</div>
+    </div>
+    ${p.napomena?`<div class="comment-box" style="margin-bottom:11px"><div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:4px">Napomena</div><div style="font-size:12px">${p.napomena}</div></div>`:''}
+    ${tereni.length?`<div class="section-header"><span class="section-title">Tereni za ovu nekretninu</span></div>
+    ${tereni.map(t=>{const cl2=clients.find(c=>c.id===t.klijent);const ag2=agenti.find(a=>a.id===t.agentId);const sBC={zakazan:'teren-badge-zakazan',obavljen:'teren-badge-obavljen',otkazan:'teren-badge-otkazan'};
+    return`<div class="teren-card"><div style="display:flex;align-items:center;justify-content:space-between">
+      <span class="${sBC[t.status]||''}">${t.status}</span>
+      <span style="font-size:11px;color:var(--color-text-secondary)">${t.datum||''} ${t.vreme?'u '+t.vreme:''}</span>
+    </div><div style="font-size:11px;color:var(--color-text-secondary);margin-top:5px">${cl2?'Klijent: '+cl2.ime+' '+cl2.prezime:''}${ag2?' · Agent: '+ag2.ime+' '+ag2.prezime:''}</div></div>`;}).join('')}`:''}`;
+}
+
+function showPage(id,el){
+  if(!currentUser)return;
+  document.querySelectorAll('.view-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  G('page-'+id).classList.add('active');if(el)el.classList.add('active');
+  G('notifPanel').classList.remove('open');
+  G('clientProfilePage').classList.remove('open');G('propDetailPage').classList.remove('open');
+  const btn=G('mainAddBtn');const lbl=G('mainAddLabel');
+  const fs=G('filterStatus');const ft=G('filterType');const fa=G('filterAgent');
+  [fs,ft,fa].forEach(s=>{if(s)s.style.display='none'});
+  if(btn)btn.style.display='none';
+  if(id==='nekretnine'){
+    if(fs)fs.style.display='';if(ft)ft.style.display='';
+    if(fa&&isAdmin())fa.style.display='';
+    if(btn&&hasPerm('add-prop')){btn.style.display='';btn.onclick=()=>openModal('prop');lbl.textContent='Nova nekretnina'}
+  }else if(id==='tereni'&&hasPerm('teren')){if(btn){btn.style.display='';btn.onclick=()=>openModal('teren');lbl.textContent='Zakaži teren'}}
+  else if(id==='kanali'&&hasPerm('kanali')){if(btn){btn.style.display='';btn.onclick=()=>openModal('kanal');lbl.textContent='Novi kontakt'}}
+  renderAll();
+}
+
+function popAllSelects(){
+  const clients=gC();const props=gP();const agenti=gA();const users=gU();
+  const fk=G('f-klijent');if(fk)fk.innerHTML='<option value="">— bez klijenta —</option>'+clients.map(c=>`<option value="${c.id}">${c.ime} ${c.prezime}</option>`).join('');
+  const kk=G('k-kli');if(kk)kk.innerHTML='<option value="">—</option>'+clients.map(c=>`<option value="${c.id}">${c.ime} ${c.prezime}</option>`).join('');
+  const pOpts='<option value="">—</option>'+props.map(p=>`<option value="${p.id}">${p.naziv||p.adresa}</option>`).join('');
+  ['t-nek','k-nek'].forEach(id=>{const el=G(id);if(el)el.innerHTML=pOpts});
+  const tk=G('t-kli');if(tk)tk.innerHTML='<option value="">—</option>'+clients.map(c=>`<option value="${c.id}">${c.ime} ${c.prezime}</option>`).join('');
+  const aOpts='<option value="">—</option>'+agenti.map(a=>`<option value="${a.id}">${a.ime} ${a.prezime}</option>`).join('');
+  ['t-agt','k-agt','c-agent','f-agent-prop'].forEach(id=>{const el=G(id);if(el)el.innerHTML=aOpts});
+  const nu=G('n-user');if(nu)nu.innerHTML='<option value="">Svi</option>'+users.map(u=>`<option value="${u.id}">${u.ime} ${u.prezime}</option>`).join('');
+  const nuAgtOpts='<option value="">—</option>'+agenti.map(a=>`<option value="${a.id}">${a.ime} ${a.prezime}</option>`).join('');
+  ['nu-agent','cm-noviagt'].forEach(id=>{const el=G(id);if(el)el.innerHTML=nuAgtOpts});
+}
+
+function openModal(type){
+  popAllSelects();editingIds[type]=null;
+  if(type==='prop'){
+    G('propModalTitle').textContent='Nova nekretnina';
+    ['f-naziv','f-adresa','f-opstina','f-sprat','f-spratnost','f-napomena','f-portalurl'].forEach(id=>{const el=G(id);if(el)el.value=''});
+    G('f-kv').value='';G('f-cena').value='';
+    ['f-tip','f-struktura','f-grejanje','f-pravna','f-placanje','f-lift','f-parking','f-stanje'].forEach(id=>{const el=G(id);if(el&&el.options.length)el.value=el.options[0].value});
+    G('f-status').value='slobodno';G('f-kanal').value='';G('f-klijent').value='';
+    if(!isAdmin()&&currentUser.agentId){const el=G('f-agent-prop');if(el)el.value=currentUser.agentId}
+  } else if(type==='client'){
+    ['c-ime','c-prezime','c-tel','c-email','c-agnaziv','c-budzet','c-napomena'].forEach(id=>{const el=G(id);if(el)el.value=''});
+    G('c-agencija').value=activeClientTab||'nase';G('c-interes').value='kupovina';G('c-kanal').value='';
+    if(!isAdmin()&&currentUser.agentId){const el=G('c-agent');if(el)el.value=currentUser.agentId}
+  } else if(type==='teren'){
+    G('terenModalTitle').textContent='Zakaži teren';G('t-datum').value='';G('t-vreme').value='10:00';G('t-traj').value='30';G('t-stat').value='zakazan';G('t-nap').value='';
+    if(!isAdmin()&&currentUser.agentId){const el=G('t-agt');if(el)el.value=currentUser.agentId}
+  } else if(type==='kanal'){
+    G('k-kontakt').value='';G('k-datum').value=new Date().toISOString().slice(0,10);G('k-nap').value='';G('k-ishod').value='zainteresovan';
+    if(!isAdmin()&&currentUser.agentId){const el=G('k-agt');if(el)el.value=currentUser.agentId}
+  } else if(type==='agent'){
+    G('agentModalTitle').textContent='Novi agent';
+    ['ag-ime','ag-prezime','ag-tel','ag-email','ag-nap'].forEach(id=>{const el=G(id);if(el)el.value=''});
+    G('ag-status').value='aktivan';G('ag-spec').value='sve';
+  } else if(type==='newuser'){
+    G('newuserTitle').textContent='Novi korisnik';
+    ['nu-ime','nu-prezime','nu-user','nu-pass'].forEach(id=>{const el=G(id);if(el)el.value=''});
+    G('nu-role').value='agent';G('nu-perms-wrap').style.display='';G('nu-agent-row').style.display='';
+    PERMS.forEach(p=>{const el=G('p-'+p);if(el)el.className='toggle '+(['add-prop','edit-own','status','teren','clients','comments','stats'].includes(p)?'on':'off')});
+  } else if(type==='notif'){
+    G('n-naslov').value='';G('n-poruka').value='';G('n-tip').value='info';
+  } else if(type==='profile'){
+    renderProfileModal();
+  }
+  G('modal-'+type).classList.add('open');
+}
+
+function closeModal(type){G('modal-'+type).classList.remove('open');editingIds[type]=null}
+function togglePerm(btn){btn.className='toggle '+(btn.classList.contains('on')?'off':'on')}
+function onRoleChange(){const isAgt=G('nu-role').value==='agent';G('nu-perms-wrap').style.display=isAgt?'':'none';G('nu-agent-row').style.display=isAgt?'':'none'}
+
+function renderProfileModal(){
+  const el=G('profileContent');if(!el)return;
+  const ag=currentUser.agentId?gA().find(a=>a.id===currentUser.agentId):null;
+  el.innerHTML=`<div style="margin-bottom:10px">
+    <div style="font-size:14px;font-weight:500">${currentUser.ime} ${currentUser.prezime}</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:8px">${currentUser.username} · ${currentUser.role==='admin'?'Administrator':'Agent'}</div>
+    ${ag?`<div style="padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:11px;margin-bottom:10px"><i class="ti ti-id-badge" style="font-size:13px"></i> Povezan agent: ${ag.ime} ${ag.prezime} · <span class="badge ${ASC[ag.status]||'as-neaktivan'}">${ASL[ag.status]||ag.status}</span></div>`:''}
+    ${!isAdmin()?`<div style="margin-top:4px"><div style="font-size:11px;font-weight:500;margin-bottom:6px;color:var(--color-text-secondary)">Vaša prava</div>
+    ${PERMS.map(p=>`<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:11px;border-bottom:0.5px solid var(--color-border-tertiary)"><span>${PERM_LABELS[p]}</span><span style="color:${(currentUser.perms||[]).includes(p)?'#3B6D11':'#A32D2D'}">${(currentUser.perms||[]).includes(p)?'✓':'✗'}</span></div>`).join('')}</div>`:'<div style="font-size:11px;color:var(--color-text-secondary)">Admin ima sva prava.</div>'}
+  </div>`;
+}
+
+function editPropertyById(id){
+  const p=gP().find(x=>x.id===id);if(!p)return;editingIds.prop=id;G('propModalTitle').textContent='Izmeni nekretninu';
+  ['naziv','adresa','opstina','sprat','spratnost','napomena'].forEach(f=>{const el=G('f-'+f);if(el)el.value=p[f]||''});
+  G('f-kv').value=p.kv||'';G('f-cena').value=p.cena||'';G('f-portalurl').value=p.portalUrl||'';
+  ['tip','struktura','grejanje','pravna','placanje','lift','parking','stanje','status','kanal'].forEach(f=>{const el=G('f-'+f);if(el)el.value=p[f]||''});
+  popAllSelects();G('f-klijent').value=p.klijentId||'';G('f-agent-prop').value=p.agentId||'';G('modal-prop').classList.add('open');
+}
+function saveProperty(){
+  const naziv=G('f-naziv').value.trim();if(!naziv){alert('Unesite naziv');return;}
+  const props=gP();const id=editingIds.prop;
+  const data={id:id||uid(),naziv,adresa:G('f-adresa').value.trim(),tip:G('f-tip').value,kv:G('f-kv').value,cena:G('f-cena').value,status:G('f-status').value,kanal:G('f-kanal').value||null,klijentId:G('f-klijent').value||null,agentId:G('f-agent-prop').value||null,portalUrl:G('f-portalurl').value.trim()||null,napomena:G('f-napomena').value.trim(),opstina:G('f-opstina').value.trim(),struktura:G('f-struktura').value,sprat:G('f-sprat').value,spratnost:G('f-spratnost').value,grejanje:G('f-grejanje').value,pravna:G('f-pravna').value,placanje:G('f-placanje').value,lift:G('f-lift').value,parking:G('f-parking').value,stanje:G('f-stanje').value,datum:new Date().toISOString()};
+  if(id){const i=props.findIndex(p=>p.id===id);props[i]=data;}else props.push(data);
+  sv(KEYS.P,props);closeModal('prop');renderAll();if(detailPropId===id)renderPropDetailContent(id);
+}
+function deleteProp(id){if(!confirm('Obrisati nekretninu?'))return;sv(KEYS.P,gP().filter(p=>p.id!==id));renderAll()}
+
+function editClientById(id){
+  const c=gC().find(x=>x.id===id);if(!c)return;editingIds.client=id;
+  G('c-ime').value=c.ime||'';G('c-prezime').value=c.prezime||'';G('c-tel').value=c.telefon||'';G('c-email').value=c.email||'';
+  G('c-agencija').value=c.agencija||'nase';G('c-agnaziv').value=c.agnaziv||'';G('c-interes').value=c.interes||'kupovina';
+  G('c-kanal').value=c.kanal||'';G('c-budzet').value=c.budzet||'';G('c-napomena').value=c.napomena||'';
+  popAllSelects();G('c-agent').value=c.agentId||'';G('modal-client').classList.add('open');
+}
+function saveClient(){
+  const ime=G('c-ime').value.trim();const prezime=G('c-prezime').value.trim();if(!ime||!prezime){alert('Unesite ime i prezime');return;}
+  const clients=gC();const id=editingIds.client;
+  const data={id:id||uid(),ime,prezime,telefon:G('c-tel').value.trim(),email:G('c-email').value.trim(),agencija:G('c-agencija').value,agnaziv:G('c-agnaziv').value.trim(),interes:G('c-interes').value,kanal:G('c-kanal').value||null,budzet:G('c-budzet').value,agentId:G('c-agent').value||null,napomena:G('c-napomena').value.trim()};
+  if(id){const i=clients.findIndex(c=>c.id===id);clients[i]=data;}else clients.push(data);
+  sv(KEYS.C,clients);closeModal('client');renderAll();if(profileClientId===id)renderClientProfileContent(id);
+}
+function deleteClient(id){if(!confirm('Obrisati klijenta?'))return;sv(KEYS.C,gC().filter(c=>c.id!==id));renderAll()}
+
+function editTerenById(id){
+  const t=gT().find(x=>x.id===id);if(!t)return;editingIds.teren=id;G('terenModalTitle').textContent='Izmeni teren';
+  G('t-datum').value=t.datum||'';G('t-vreme').value=t.vreme||'10:00';G('t-nap').value=t.napomena||'';G('t-stat').value=t.status||'zakazan';G('t-traj').value=t.trajanje||'30';
+  popAllSelects();G('t-nek').value=t.nekretnina||'';G('t-kli').value=t.klijent||'';G('t-agt').value=t.agentId||'';G('modal-teren').classList.add('open');
+}
+function saveTeren(){
+  const datum=G('t-datum').value;if(!datum){alert('Unesite datum');return;}
+  const tereni=gT();const id=editingIds.teren;
+  const data={id:id||uid(),datum,vreme:G('t-vreme').value,nekretnina:G('t-nek').value||null,klijent:G('t-kli').value||null,agentId:G('t-agt').value||null,status:G('t-stat').value,trajanje:G('t-traj').value,napomena:G('t-nap').value.trim()};
+  if(id){const i=tereni.findIndex(t=>t.id===id);tereni[i]=data;}else tereni.push(data);
+  sv(KEYS.T,tereni);closeModal('teren');renderAll();
+}
+function deleteTeren(id){if(!confirm('Obrisati teren?'))return;sv(KEYS.T,gT().filter(t=>t.id!==id));renderAll()}
+
+function editKanalById(id){
+  const k=gK().find(x=>x.id===id);if(!k)return;editingIds.kanal=id;
+  G('k-kontakt').value=k.kontakt||'';G('k-datum').value=k.datum||'';G('k-nap').value=k.napomena||'';G('k-ishod').value=k.ishod||'zainteresovan';G('k-kanal').value=k.kanal||'poziv';
+  popAllSelects();G('k-kli').value=k.klijentId||'';G('k-nek').value=k.nekretnina||'';G('k-agt').value=k.agentId||'';G('modal-kanal').classList.add('open');
+}
+function saveKanal(){
+  const datum=G('k-datum').value;if(!datum){alert('Unesite datum');return;}
+  const kanali=gK();const id=editingIds.kanal;
+  const data={id:id||uid(),klijentId:G('k-kli').value||null,kontakt:G('k-kontakt').value.trim(),kanal:G('k-kanal').value,datum,agentId:G('k-agt').value||null,nekretnina:G('k-nek').value||null,ishod:G('k-ishod').value,napomena:G('k-nap').value.trim()};
+  if(id){const i=kanali.findIndex(k=>k.id===id);kanali[i]=data;}else kanali.push(data);
+  sv(KEYS.K,kanali);closeModal('kanal');renderAll();
+}
+
+function editAgentById(id){
+  const a=gA().find(x=>x.id===id);if(!a)return;editingIds.agent=id;G('agentModalTitle').textContent='Izmeni agenta';
+  G('ag-ime').value=a.ime||'';G('ag-prezime').value=a.prezime||'';G('ag-tel').value=a.telefon||'';G('ag-email').value=a.email||'';
+  G('ag-status').value=a.status||'aktivan';G('ag-spec').value=a.spec||'sve';G('ag-nap').value=a.napomena||'';G('modal-agent').classList.add('open');
+}
+function saveAgent(){
+  const ime=G('ag-ime').value.trim();const prezime=G('ag-prezime').value.trim();if(!ime||!prezime){alert('Unesite ime i prezime');return;}
+  const agenti=gA();const id=editingIds.agent;
+  const data={id:id||uid(),ime,prezime,telefon:G('ag-tel').value.trim(),email:G('ag-email').value.trim(),status:G('ag-status').value,spec:G('ag-spec').value,napomena:G('ag-nap').value.trim()};
+  if(id){const i=agenti.findIndex(a=>a.id===id);agenti[i]=data;}else agenti.push(data);
+  sv(KEYS.A,agenti);closeModal('agent');renderAll();
+}
+function deleteAgent(id){if(!confirm('Obrisati agenta?'))return;sv(KEYS.A,gA().filter(a=>a.id!==id));renderAll()}
+
+function editUserById(id){
+  const u=gU().find(x=>x.id===id);if(!u)return;editingIds.newuser=id;G('newuserTitle').textContent='Izmeni korisnika';
+  G('nu-ime').value=u.ime||'';G('nu-prezime').value=u.prezime||'';G('nu-user').value=u.username||'';G('nu-pass').value='';
+  G('nu-role').value=u.role||'agent';onRoleChange();popAllSelects();G('nu-agent').value=u.agentId||'';
+  if(u.role==='agent'){PERMS.forEach(p=>{const el=G('p-'+p);if(el)el.className='toggle '+((u.perms||[]).includes(p)?'on':'off')})}
+  G('modal-newuser').classList.add('open');
+}
+function saveUser(){
+  const ime=G('nu-ime').value.trim();const prezime=G('nu-prezime').value.trim();const username=G('nu-user').value.trim();
+  if(!ime||!prezime||!username){alert('Popunite sva obavezna polja');return;}
+  const users=gU();const id=editingIds.newuser;
+  if(users.find(u=>u.username===username&&u.id!==id)){alert('Korisničko ime već postoji');return;}
+  const newPass=G('nu-pass').value;
+  const role=G('nu-role').value;
+  const perms=role==='admin'?PERMS:PERMS.filter(p=>{const el=G('p-'+p);return el&&el.classList.contains('on')});
+  const data={id:id||uid(),ime,prezime,username,password:newPass||(id?users.find(u=>u.id===id).password:'lozinka123'),role,agentId:role==='agent'?G('nu-agent').value||null:null,perms};
+  if(id){const i=users.findIndex(u=>u.id===id);users[i]=data;if(currentUser&&currentUser.id===id)currentUser=data;}
+  else users.push(data);
+  sv(KEYS.U,users);closeModal('newuser');renderAll();setupUI();
+}
+function deleteUser(id){if(!confirm('Obrisati korisnika?'))return;sv(KEYS.U,gU().filter(u=>u.id!==id));renderAll()}
+
+function saveNotif(){
+  const naslov=G('n-naslov').value.trim();if(!naslov){alert('Unesite naslov');return;}
+  const ns=gN();ns.push({id:uid(),naslov,poruka:G('n-poruka').value.trim(),tip:G('n-tip').value,targetUserId:G('n-user').value||null,datum:new Date().toLocaleDateString('sr-RS'),read:false});
+  sv(KEYS.N,ns);closeModal('notif');renderNotifPanel();updateNotifBadge();renderDashNotifs();
+}
+
+// Event listeners
+document.querySelectorAll('.modal-wrap').forEach(el=>{
+  el.addEventListener('click',function(e){if(e.target===this){const type=this.id.replace('modal-','');closeModal(type)}})
+});
+document.addEventListener('click',function(e){
+  const p=G('notifPanel');
+  if(p&&p.classList.contains('open')&&!p.contains(e.target)&&!e.target.closest('.notif-btn'))p.classList.remove('open');
+});
+G('li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+G('li-user').addEventListener('keydown',e=>{if(e.key==='Enter')G('li-pass').focus()});
+
+// Init
+initUsers();
+</script>
+</body>
+</html>
